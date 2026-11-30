@@ -83,11 +83,15 @@ def simulate(payload: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(noise, (int, float)) or isinstance(noise, bool):
         raise CircuitInputError("noise must be a number")
 
-    if payload.get("algorithm") == "grover":
+    algorithm = payload.get("algorithm")
+    if algorithm == "grover":
         ideal = _grover_circuit(payload.get("qubits", 3), payload.get("target", "101"))
         measured = QuantumCircuit(ideal.num_qubits, ideal.num_qubits)
         measured.compose(ideal, inplace=True)
         measured.measure(range(ideal.num_qubits), range(ideal.num_qubits))
+    elif algorithm == "teleportation":
+        ideal = _teleportation_preparation()
+        measured = _teleportation_circuit()
     else:
         measured = build_circuit(payload, measurements=True)
         ideal = build_circuit(payload, measurements=False)
@@ -105,10 +109,35 @@ def simulate(payload: dict[str, Any]) -> dict[str, Any]:
         "qubits": ideal.num_qubits, "shots": shots,
         "counts": counts, "probabilities": probs,
         "statevector": amplitudes, "noise": float(noise),
-        "gate_count": int(ideal.size()), "depth": int(ideal.depth()),
+        "gate_count": int(measured.size()), "depth": int(measured.depth()),
         "qiskit_version": __import__("qiskit").__version__,
-        "circuit": ideal.draw(output="text").to_string(),
+        "circuit": measured.draw(output="text").to_string(),
     }
+
+def _teleportation_preparation() -> QuantumCircuit:
+    qc = QuantumCircuit(3)
+    qc.ry(pi / 3, 0)  # Prepare a demonstrative input state.
+    qc.h(1)
+    qc.cx(1, 2)
+    qc.cx(0, 1)
+    qc.h(0)
+    return qc
+
+def _teleportation_circuit() -> QuantumCircuit:
+    qc = QuantumCircuit(3, 3)
+    qc.ry(pi / 3, 0)
+    qc.h(1)
+    qc.cx(1, 2)
+    qc.cx(0, 1)
+    qc.h(0)
+    qc.measure(0, 0)
+    qc.measure(1, 1)
+    with qc.if_test((qc.clbits[1], 1)):
+        qc.x(2)
+    with qc.if_test((qc.clbits[0], 1)):
+        qc.z(2)
+    qc.measure(2, 2)
+    return qc
 
 def _grover_circuit(n: int, target: str) -> QuantumCircuit:
     if not isinstance(n, int) or not 2 <= n <= 6:
