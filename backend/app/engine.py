@@ -11,7 +11,7 @@ from qiskit_aer.noise import NoiseModel, depolarizing_error
 
 MAX_QUBITS = 8
 MAX_SHOTS = 10000
-GATE_NAMES = {"h", "x", "y", "z", "s", "t", "rx", "ry", "rz", "cx", "cnot", "cz", "swap", "ccx", "measure"}
+GATE_NAMES = {"h", "x", "y", "z", "s", "t", "rx", "ry", "rz", "cx", "cnot", "cz", "swap", "ccx", "mcx", "measure"}
 
 class CircuitInputError(ValueError):
     """Raised when a circuit request is invalid."""
@@ -56,6 +56,11 @@ def build_circuit(payload: dict[str, Any], *, measurements: bool = True) -> Quan
             if any(not isinstance(c, int) or isinstance(c, bool) or not 0 <= c < n for c in (c1, c2)) or len({c1, c2, q}) != 3:
                 raise CircuitInputError(f"CCX requires three distinct valid qubits at operation {index}")
             qc.ccx(c1, c2, q)
+        elif name == "mcx":
+            controls = item.get("controls", [])
+            if not isinstance(controls, list) or not controls or any(not isinstance(c, int) or isinstance(c, bool) or not 0 <= c < n for c in controls) or len(set(controls + [q])) != len(controls) + 1:
+                raise CircuitInputError(f"MCX requires distinct valid control qubits at operation {index}")
+            qc.mcx(controls, q)
         elif name == "measure":
             if measurements:
                 qc.measure(q, q)
@@ -181,17 +186,23 @@ def preset_circuit(name: str, payload: dict[str, Any] | None = None) -> dict[str
         n = p.get("qubits", 3)
         target = p.get("target", "101")
         circuit = _grover_circuit(n, target)
-        # A compact gate list for the visual circuit editor; the backend executes
-        # the full multi-controlled operation directly through Qiskit.
+        # Full circuit operation list is also shown in the frontend workbench.
         gates = [{"gate": "h", "qubit": q} for q in range(n)]
-        for q, bit in enumerate(target):
+        for q, bit in enumerate(reversed(target)):
             if bit == "0":
                 gates.append({"gate": "x", "qubit": q})
-        if n == 2:
-            gates.append({"gate": "cz", "control": 0, "qubit": 1})
-        elif n == 3:
-            gates.append({"gate": "ccx", "control1": 0, "control2": 1, "qubit": 2})
-        else:
-            gates.append({"gate": "mcx", "controls": list(range(n - 1)), "qubit": n - 1})
+        gates += [{"gate": "h", "qubit": n - 1},
+                  {"gate": "mcx", "controls": list(range(n - 1)), "qubit": n - 1},
+                  {"gate": "h", "qubit": n - 1}]
+        for q, bit in enumerate(reversed(target)):
+            if bit == "0":
+                gates.append({"gate": "x", "qubit": q})
+        gates += [{"gate": "h", "qubit": q} for q in range(n)]
+        gates += [{"gate": "x", "qubit": q} for q in range(n)]
+        gates += [{"gate": "h", "qubit": n - 1},
+                  {"gate": "mcx", "controls": list(range(n - 1)), "qubit": n - 1},
+                  {"gate": "h", "qubit": n - 1}]
+        gates += [{"gate": "x", "qubit": q} for q in range(n)]
+        gates += [{"gate": "h", "qubit": q} for q in range(n)]
         return {"qubits": n, "gates": gates, "algorithm": "grover", "target": target}
     raise CircuitInputError("unknown preset; choose bell, grover, or teleportation")
