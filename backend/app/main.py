@@ -79,7 +79,7 @@ def import_qasm(request: QasmRequest):
         if circuit.num_qubits > 8:
             raise CircuitInputError("QASM import is limited to 8 qubits")
         return {"qubits": circuit.num_qubits, "qasm2": qasm2.dumps(circuit),
-                "qasm3": qasm3.dumps(circuit), "circuit": circuit.draw(output="text").to_string(), "gates": _circuit_to_gates(circuit)}
+                "qasm3": qasm3.dumps(circuit), "circuit": str(circuit.draw(output="text")), "gates": _circuit_to_gates(circuit)}
     except (CircuitInputError, QASM2ParseError, QASM3ImporterError, ValueError) as exc:
         raise HTTPException(status_code=422, detail=f"Invalid or unsupported QASM: {exc}") from exc
 
