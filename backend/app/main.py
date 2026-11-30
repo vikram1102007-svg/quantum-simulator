@@ -1,6 +1,7 @@
 """FastAPI service exposing Qiskit circuit simulation."""
 from __future__ import annotations
 
+import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -16,7 +17,7 @@ app = FastAPI(title="Quantum Simulator API", version="2.0.0",
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Set QSIM_ALLOWED_ORIGINS in production and restrict this list.
+    allow_origins=[origin.strip() for origin in os.getenv("QSIM_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if origin.strip()],
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
