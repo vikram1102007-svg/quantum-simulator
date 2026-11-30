@@ -10,4 +10,4 @@ export const health = () => request<{status:string;engine:string;qiskit_version:
 export const simulate = (payload: SimRequest) => request<SimResult>('/api/simulate', payload);
 export const runPreset = (name:string, options:Record<string,unknown>={}) => request<{algorithm:string;request:SimRequest;result:SimResult}>('/api/algorithms/'+name, options);
 export const exportQasm = (payload:SimRequest) => request<{qasm2:string;qasm3:string}>('/api/qasm/export',payload);
-export const importQasm = (qasm:string) => request<{qubits:number;qasm2:string;qasm3:string;circuit:string}>('/api/qasm/import',{qasm});
+export const importQasm = (qasm:string) => request<{qubits:number;qasm2:string;qasm3:string;circuit:string;gates:Gate[]}>('/api/qasm/import',{qasm});
