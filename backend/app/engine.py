@@ -175,7 +175,7 @@ def preset_circuit(name: str, payload: dict[str, Any] | None = None) -> dict[str
             {"gate": "cx", "control": 0, "qubit": 1}, {"gate": "h", "qubit": 0},
             {"gate": "measure", "qubit": 0}, {"gate": "measure", "qubit": 1},
             {"gate": "cx", "control": 1, "qubit": 2}, {"gate": "cz", "control": 0, "qubit": 2},
-            {"gate": "measure", "qubit": 2}]}
+            {"gate": "measure", "qubit": 2}], "algorithm": "teleportation"}
     if name == "grover":
         p = payload or {}
         n = p.get("qubits", 3)
