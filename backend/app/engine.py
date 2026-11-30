@@ -116,7 +116,7 @@ def simulate(payload: dict[str, Any]) -> dict[str, Any]:
         "statevector": amplitudes, "noise": float(noise),
         "gate_count": int(measured.size()), "depth": int(measured.depth()),
         "qiskit_version": __import__("qiskit").__version__,
-        "circuit": measured.draw(output="text").to_string(),
+        "circuit": str(measured.draw(output="text")),
     }
 
 def _teleportation_preparation() -> QuantumCircuit:
