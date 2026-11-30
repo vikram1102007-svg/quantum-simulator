@@ -152,7 +152,7 @@ def _grover_circuit(n: int, target: str) -> QuantumCircuit:
     qc.h(n - 1)
     qc.mcx(list(range(n - 1)), n - 1)
     qc.h(n - 1)
-    for q, bit in enumerate(target):
+    for q, bit in enumerate(reversed(target)):
         if bit == "0":
             qc.x(q)
     # One Grover diffusion iteration: H^n X^n phase-flip |11…1⟩ X^n H^n.
