@@ -110,11 +110,12 @@ def simulate(payload: dict[str, Any]) -> dict[str, Any]:
     amplitudes = [{"basis": format(i, f"0{ideal.num_qubits}b"),
                    "real": round(float(a.real), 8), "imag": round(float(a.imag), 8)}
                   for i, a in enumerate(state.data)]
+    gate_count = sum(1 for instruction in measured.data if instruction.operation.name not in {"measure", "barrier"})
     return {
         "qubits": ideal.num_qubits, "shots": shots,
         "counts": counts, "probabilities": probs,
         "statevector": amplitudes, "noise": float(noise),
-        "gate_count": int(measured.size()), "depth": int(measured.depth()),
+        "gate_count": int(gate_count), "depth": int(measured.depth()),
         "qiskit_version": __import__("qiskit").__version__,
         "circuit": str(measured.draw(output="text")),
     }
