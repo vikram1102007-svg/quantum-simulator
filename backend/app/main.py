@@ -29,6 +29,8 @@ class SimulationRequest(BaseModel):
     shots: int = Field(default=1024, ge=1, le=10000)
     noise: float = Field(default=0, ge=0, le=0.2)
     seed: int = Field(default=42, ge=0, le=2**32-1)
+    algorithm: str | None = Field(default=None, pattern="^(grover|teleportation)$")
+    target: str | None = Field(default=None, max_length=6)
 
 class QasmRequest(BaseModel):
     qasm: str = Field(min_length=1, max_length=100000)
