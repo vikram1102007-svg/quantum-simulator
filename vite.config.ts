@@ -14,7 +14,7 @@ export default defineConfig({
         name: 'Quantum Learning Lab',
         short_name: 'QuantumLab',
         description:
-          'Interactive 1–5 qubit quantum computing simulator, 3D Bloch sphere visualizer, lessons, and target-state challenges.',
+          'Qiskit-powered quantum circuit builder, Qiskit Aer simulation, OpenQASM 2/3, noise modeling, and algorithm experiments.',
         theme_color: '#060913',
         background_color: '#060913',
         display: 'standalone',
