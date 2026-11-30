@@ -47,6 +47,25 @@ def run_simulation(request: SimulationRequest):
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Simulation failed: {exc}") from exc
 
+def _circuit_to_gates(circuit):
+    """Convert the common OpenQASM gate subset to the frontend's gate schema."""
+    gates = []
+    supported = {"h", "x", "y", "z", "s", "t", "rx", "ry", "rz", "cx", "cz", "swap", "ccx", "measure"}
+    for instruction in circuit.data:
+        name = instruction.operation.name.lower()
+        if name not in supported:
+            continue
+        qubits = [circuit.find_bit(bit).index for bit in instruction.qubits]
+        if name in {"cx", "cz", "swap"}:
+            gates.append({"gate": name, "control": qubits[0], "qubit": qubits[1]})
+        elif name == "ccx":
+            gates.append({"gate": name, "control1": qubits[0], "control2": qubits[1], "qubit": qubits[2]})
+        elif name in {"rx", "ry", "rz"}:
+            gates.append({"gate": name, "qubit": qubits[0], "theta": float(instruction.operation.params[0])})
+        else:
+            gates.append({"gate": name, "qubit": qubits[0]})
+    return gates
+
 @app.post("/api/qasm/import")
 def import_qasm(request: QasmRequest):
     try:
@@ -58,7 +77,7 @@ def import_qasm(request: QasmRequest):
         if circuit.num_qubits > 8:
             raise CircuitInputError("QASM import is limited to 8 qubits")
         return {"qubits": circuit.num_qubits, "qasm2": qasm2.dumps(circuit),
-                "qasm3": qasm3.dumps(circuit), "circuit": circuit.draw(output="text").to_string()}
+                "qasm3": qasm3.dumps(circuit), "circuit": circuit.draw(output="text").to_string(), "gates": _circuit_to_gates(circuit)}
     except (CircuitInputError, QASM2ParseError, QASM3ImporterError, ValueError) as exc:
         raise HTTPException(status_code=422, detail=f"Invalid or unsupported QASM: {exc}") from exc
 
