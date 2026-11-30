@@ -146,7 +146,7 @@ def _grover_circuit(n: int, target: str) -> QuantumCircuit:
         raise CircuitInputError("target must be a bit string matching the qubit count")
     qc = QuantumCircuit(n)
     qc.h(range(n))
-    for q, bit in enumerate(target):
+    for q, bit in enumerate(reversed(target)):
         if bit == "0":
             qc.x(q)
     qc.h(n - 1)
